@@ -1,9 +1,13 @@
 # 1. What are the major features in different versions of Spring Framework?
 Features of Spring Framework
+
 Version	Logo	Feature
-Spring 2.5	spring 2.5 logo - Spring Interview Questions - Edureka!	This version was released in 2007. It was the first version which supported annotations.
-Spring 3.0	spring 3.0 logo - Spring Interview Questions - Edureka!	This version was released in 2009. It made full-fledged use of improvements in Java5 and also provided support to JEE6.
-Spring 4.0	Spring 4.0 logo - Spring Interview Questions - Edureka!	 This version was released in 2013. This was the first version to provide full support to Java 8.
+***
+**Spring 2.5** This version was released in 2007. It was the first version which supported annotations.
+**Spring 3.0** This version was released in 2009. It made full-fledged use of improvements in Java5 and also provided support to JEE6.
+**Spring 4.0** This version was released in 2013. This was the first version to provide full support to Java 8.
+**Spring 5.0** ?
+
 # 2. What is a Spring Framework?
 * Spring is a powerful open source, application framework created to reduce the complexity of enterprise application development.
 * It is light-weighted and loosely coupled.
@@ -125,7 +129,7 @@ Spring Beans – Spring Interview Questions
 They are the objects that form the backbone of the user’s application.
 Beans are managed by the Spring IoC container.
 They are instantiated, configured, wired and managed by a Spring IoC container
-Beans are created with the configuration metadata that the users supply to the container.Bean generation - Spring Interview Questions - Edureka!
+Beans are created with the configuration metadata that the users supply to the container.Bean generation 
 # 17. How configuration metadata is provided to the Spring container?
 Configuration metadata can be provided to Spring container in following ways:
 

@@ -59,23 +59,25 @@ A Spring configuration file is an XML file. This file mainly contains the classe
 # 7. What are the different components of a Spring application?
 A Spring application, generally consists of following components:
 
-Interface: It defines the functions.
-Bean class: It contains properties, its setter and getter methods, functions etc.
-Spring Aspect Oriented Programming (AOP): Provides the functionality of cross-cutting concerns.
-Bean Configuration File: Contains the information of classes and how to configure them.
-User program: It uses the function. 
-# 8. What are the various ways of using Spring Framework?spring app - Spring Interview Questions - Edureka!
+* **Interface:** It defines the functions.
+* **Bean class:** It contains properties, its setter and getter methods, functions etc.
+* **Spring Aspect Oriented Programming (AOP):** Provides the functionality of cross-cutting concerns.
+* **Bean Configuration File:** Contains the information of classes and how to configure them.
+* **User program:** It uses the function. 
+
+# 8. What are the various ways of using Spring Framework?
+
 Spring Framework can be used in various ways. They are listed as follows:
 
- As a Full-fledged Spring web application.
-As a third-party web framework, using Spring Frameworks middle-tier.
- For remote usage. 
-As Enterprise Java Bean which can wrap existing POJOs (Plain Old Java Objects).
+1. As a Full-fledged Spring web application.
+2. As a third-party web framework, using Spring Frameworks middle-tier.
+3. For remote usage. 
+4. As Enterprise Java Bean which can wrap existing POJOs (Plain Old Java Objects).
+
 The next section of Spring Interview Questions is on Dependency Injection and IoC container.
 
-Dependency Injection/ IoC Container – Spring Interview Questions
 # 9. What is Spring IOC Container?
-ioc - Spring Interview Questions - Edureka!
+
 At the core of the Spring Framework, lies the Spring container. The container creates the object, wires them together, configures them and manages their complete life cycle. The Spring container makes use of Dependency Injection to manage the components that make up an application. The container receives instructions for which objects to instantiate, configure, and assemble by reading the configuration metadata provided. This metadata can be provided either by XML, Java annotations or Java code.
 
 # 10. What do you mean by Dependency Injection? 
@@ -499,3 +501,4 @@ The WebApplicationContext is an extension of the plain ApplicationContext. It ha
 # 50. In Spring MVC framework, what is controller?
 Controllers provide access to the application behavior. These behaviors are generally defined through a service interface. Controllers interpret the user input and transform it into a model which is represented to the user by the view. In Spring, controller is implemented in a very abstract way. It also enables you to create a wide variety of controllers.
 
+Reference: https://www.edureka.co/blog/interview-questions/spring-interview-questions/

@@ -5,51 +5,54 @@ Spring 2.5	spring 2.5 logo - Spring Interview Questions - Edureka!	This version 
 Spring 3.0	spring 3.0 logo - Spring Interview Questions - Edureka!	This version was released in 2009. It made full-fledged use of improvements in Java5 and also provided support to JEE6.
 Spring 4.0	Spring 4.0 logo - Spring Interview Questions - Edureka!	 This version was released in 2013. This was the first version to provide full support to Java 8.
 # 2. What is a Spring Framework?
-Spring logo - Spring Interview Questions - Edureka!Spring is a powerful open source, application framework created to reduce the complexity of enterprise application development.
-It is light-weighted and loosely coupled.
-It has layered architecture, which allows you to select the components to use, while also providing a cohesive framework for J2EE application development.
-Spring framework is also called the framework of frameworks as it provides support to various other frameworks such as Struts, Hibernate, Tapestry, EJB, JSF etc.
+* Spring is a powerful open source, application framework created to reduce the complexity of enterprise application development.
+* It is light-weighted and loosely coupled.
+* It has layered architecture, which allows you to select the components to use, while also providing a cohesive framework for J2EE application development.
+* Spring framework is also called the framework of frameworks as it provides support to various other frameworks such as Struts, Hibernate, Tapestry, EJB, JSF etc.
 # 3. List the advantages of Spring Framework.
-Because of Spring Frameworks layered architecture, you can use what you need and leave which you don’t.
-Spring Framework enables POJO (Plain Old Java Object) Programming which in turn enables continuous integration and testability.
-JDBC is simplified due to Dependency Injection and Inversion of Control.
-It is open-source and has no vendor lock-in.
+* Because of Spring Frameworks layered architecture, you can use what you need and leave which you don’t.
+* Spring Framework enables POJO (Plain Old Java Object) Programming which in turn enables continuous integration and testability.
+* JDBC is simplified due to Dependency Injection and Inversion of Control.
+* It is open-source and has no vendor lock-in.
 # 4. What are the different features of Spring Framework?
 Following are some of the major features of Spring Framework :
 
-Lightweight: Spring is lightweight when it comes to size and transparency. 
-Inversion of control (IOC): The objects give their dependencies instead of creating or looking for dependent objects. This is called Inversion Of Control.
-Aspect oriented Programming (AOP): Aspect oriented programming in Spring supports cohesive development by separating application business logic from system services.
-Container: Spring Framework creates and manages the life cycle and configuration of the application objects.
-MVC Framework: Spring Framework’s MVC web application framework is highly configurable. Other frameworks can also be used easily instead of Spring MVC Framework.
-Transaction Management: Generic abstraction layer for transaction management is provided by the Spring Framework. Spring’s transaction support can be also used in container less environments.
-JDBC Exception Handling: The JDBC abstraction layer of the Spring offers an exception hierarchy, which simplifies the error handling strategy.
+* **Lightweight:** Spring is lightweight when it comes to size and transparency. 
+* **Inversion of control (IOC):** The objects give their dependencies instead of creating or looking for dependent objects. This is called Inversion Of Control.
+* **Aspect oriented Programming (AOP):** Aspect oriented programming in Spring supports cohesive development by separating application business logic from system services.
+* **Container:** Spring Framework creates and manages the life cycle and configuration of the application objects.
+* **MVC Framework:** Spring Framework’s MVC web application framework is highly configurable. Other frameworks can also be used easily instead of Spring MVC Framework.
+* **Transaction Management:** Generic abstraction layer for transaction management is provided by the Spring Framework. Spring’s transaction support can be also used in container less environments.
+* **JDBC Exception Handling:** The JDBC abstraction layer of the Spring offers an exception hierarchy, which simplifies the error handling strategy.
 # 5. How many modules are there in Spring Framework and what are they?
-There are around 20 modules which are generalized into Core Container, Data Access/Integration, Web, AOP (Aspect Oriented Programming), Instrumentation and Test.Spring Framework Architecture - Spring Interview Questions - Edureka!
+There are around 20 modules which are generalized into Core Container, Data Access/Integration, Web, AOP (Aspect Oriented Programming), Instrumentation and Test.
+![Spring Framework Architecture](https://d1jnx9ba8s6j9r.cloudfront.net/blog/wp-content/uploads/2017/06/spring-overview.png.pagespeed.ce_.XVe1noRCMt.png)
 
-Spring Core Container – This layer is basically the core of Spring Framework. It contains the following modules :
-Spring Core
-Spring Bean
-SpEL (Spring Expression Language)
-Spring Context 
-Data Access/Integration – This layer provides support to interact with the database. It contains the following modules :
-JDBC (Java DataBase Connectivity)
-ORM (Object Relational Mapping)
-OXM (Object XML Mappers)
-JMS (Java Messaging Service)
-Transaction
-Web – This layer provides support to create web application. It contains the following modules :
-Web
-Web – MVC
-Web – Socket
-Web – Portlet
-Aspect Oriented Programming (AOP) – In this layer you can use Advices, Pointcuts etc., to decouple the code.
-Instrumentation – This layer provides support to class instrumentation and classloader implementations.
-Test – This layer provides support to testing with JUnit and TestNG.
-Few Miscellaneous modules are given below:
+* **Spring Core Container** – This layer is basically the core of Spring Framework. It contains the following modules :
+1. Spring Core
+2. Spring Bean
+3. SpEL (Spring Expression Language)
+4. Spring Context 
+* **Data Access/Integration** – This layer provides support to interact with the database. It contains the following modules :
+1. JDBC (Java DataBase Connectivity)
+2. ORM (Object Relational Mapping)
+3. OXM (Object XML Mappers)
+4. JMS (Java Messaging Service)
+5. Transaction
+* **Web** – This layer provides support to create web application. It contains the following modules :
+1. Web
+2. Web – MVC
+3. Web – Socket
+4. Web – Portlet
+* **Aspect Oriented Programming (AOP)** – In this layer you can use Advices, Pointcuts etc., to decouple the code.
+* **Instrumentation** – This layer provides support to class instrumentation and classloader implementations.
+* **Test** – This layer provides support to testing with JUnit and TestNG.
 
-Messaging – This module provides support for STOMP. It also supports an annotation programming model that is used for routing and processing STOMP messages from WebSocket clients.
-Aspects – This module provides support to integration with AspectJ.
+## Few Miscellaneous modules are given below:
+
+* **Messaging** – This module provides support for STOMP. It also supports an annotation programming model that is used for routing and processing STOMP messages from WebSocket clients.
+* **Aspects** – This module provides support to integration with AspectJ.
+
 # 6. What is a Spring configuration file?xml file - Spring Interview Questions - Edureka!
 A Spring configuration file is an XML file. This file mainly contains the classes information. It describes how those classes are configured as well as introduced to each other. The XML configuration files, however, are verbose and more clean. If it’s not planned and written correctly, it becomes very difficult to manage in big projects.
 

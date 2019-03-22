@@ -4,8 +4,11 @@ Features of Spring Framework
 Version	Logo	Feature
 ***
 **Spring 2.5** This version was released in 2007. It was the first version which supported annotations.
+
 **Spring 3.0** This version was released in 2009. It made full-fledged use of improvements in Java5 and also provided support to JEE6.
+
 **Spring 4.0** This version was released in 2013. This was the first version to provide full support to Java 8.
+
 **Spring 5.0** ?
 
 # 2. What is a Spring Framework?

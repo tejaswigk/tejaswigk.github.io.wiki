@@ -1,6 +1,8 @@
 Reference: https://jeffkreeftmeijer.com/git-flow/
 
 Vincent Driessen’s "git flow" branching model is a git branching and release management workflow that helps developers keep track of features, hotfixes and releases in bigger software projects. This workflow has lot of commands to type and remember, so there’s also the git-flow library of git subcommands to help automate some parts of the flow to make working with it easier.
+![git-flow.png](https://jeffkreeftmeijer.com/git-flow/git-flow.png)
+
 After installing git-flow (brew install git-flow), you can start using git-flow in your repository by using it’s init command. You can use it in existing projects, but let’s start a new repository:
 
 $ git flow init
@@ -15,6 +17,7 @@ Release branches? [release/]
 Hotfix branches? [hotfix/]
 Support branches? [support/]
 Version tag prefix? []
+
 git-flow is a wrapper around existing git commands, so the init command doesn’t change anything in your repository other than creating branches for you. If you don’t want to use git-flow anymore, there’s nothing to change or remove, you just stop using the git-flow commands.
 
 If you run git branch after setting up, you’ll notice that you switched from the master branch to a new one named develop.

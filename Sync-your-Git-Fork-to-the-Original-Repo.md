@@ -1,4 +1,4 @@
-Reference: file:///D:/work/MediaAnalysis/source/gitlab/tgoudru/media-analysis/dev/media-analysis-ap
+Reference: https://digitaldrummerj.me/git-syncing-fork-with-original-repo/
 
 Syncing your forked repository to the original repository is an important step before submitting any pull request to the original repository for the changes in your forked repository. Even if you are not going to submit a pull request to the original repository, there are times that you want the additional features and/or bug fixes that have been done since you forked the original repository.
 

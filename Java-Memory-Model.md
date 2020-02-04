@@ -52,30 +52,48 @@ The diagram also shows a local variable which point to two different objects on 
 
 So, what kind of Java code could lead to the above memory graph? Well, code as simple as the code below:
 
-`
 
-public class MyRunnable implements Runnable() {
+       
+    public class MyRunnable implements Runnable() {
 
-    public void run() {
-        methodOne();
+        public void run() {
+            methodOne();
+        }
+
+        public void methodOne() {
+            int localVariable1 = 45;
+
+            MySharedObject localVariable2 =
+                MySharedObject.sharedInstance;
+
+            //... do more with local variables.
+
+            methodTwo();
+        }
+
+        public void methodTwo() {
+            Integer localVariable1 = new Integer(99);
+
+            //... do more with local variable.
+        }
     }
 
-    public void methodOne() {
-        int localVariable1 = 45;
 
-        MySharedObject localVariable2 =
-            MySharedObject.sharedInstance;
+    public class MySharedObject {
 
-        //... do more with local variables.
+       //static variable pointing to instance of MySharedObject
 
-        methodTwo();
-    }
+       public static final MySharedObject sharedInstance =
+           new MySharedObject();
 
-    public void methodTwo() {
-        Integer localVariable1 = new Integer(99);
 
-        //... do more with local variable.
-    }
-}
+       //member variables pointing to two objects on the heap
 
-`
+       public Integer object2 = new Integer(22);
+       public Integer object4 = new Integer(44);
+
+       public long member1 = 12345;
+       public long member1 = 67890;
+   }
+
+

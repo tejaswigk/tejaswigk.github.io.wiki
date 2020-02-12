@@ -359,9 +359,9 @@ The above program won’t compile because start() method signature is not same i
 	public void start(){
     }
 
-1. What is the problem with below program?
-
-
+What is the problem with below program?
+    
+    
     package com.journaldev.exceptions;
     
     import java.io.IOException;
@@ -384,8 +384,9 @@ The above program won’t compile because start() method signature is not same i
 
 	public static void foo() throws IOException, JAXBException{
 		
-	}
+        }
     }
+    
 
 The above program won’t compile because exception object in multi-catch block is final and we can’t change it’s value. You will get compile time error as “The parameter e of a multi-catch block cannot be assigned”.
 

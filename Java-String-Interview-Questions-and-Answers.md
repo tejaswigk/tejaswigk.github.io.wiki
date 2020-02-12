@@ -37,8 +37,8 @@ Some other interesting things about String is the way we can instantiate a Strin
 We can create String object using _**new**_ operator like any normal java class or we can use double quotes to create a String object. There are several constructors available in String class to get String from char array, byte array, StringBuffer and StringBuilder.
 
 
-String str = new String("abc");
-String str1 = "abc";
+    String str = new String("abc");
+    String str1 = "abc";
 
 When we create a String using double quotes, JVM looks in the String pool to find if any other String is stored with the same value. If found, it just returns the reference to that String object else it creates a new String object with given value and stores it in the String pool.
 When we use the new operator, JVM creates the String object but don’t store it into the String Pool. We can use _**intern()**_ method to store the String object into String pool or return the reference if there is already a String with equal value present in the pool.
@@ -56,6 +56,7 @@ String class doesn’t provide any method to reverse the String but _**StringBuf
         strBuilder.reverse();
         return strBuilder.toString().equals(str);
     }
+
 Sometimes interviewer asks not to use any other class to check this, in that case, we can compare characters in the String from both ends to find out if it’s palindrome or not.
 
 
@@ -79,7 +80,7 @@ We can use _**replaceAll**_ method to replace all the occurance of a String with
     private static String removeChar(String str, char c) {
         if (str == null)
             return null;
-        return str.replaceAll(Character.toString(c), "");
+       return str.replaceAll(Character.toString(c), "");
     }
 
 ## How can we make String upper case or lower case?
@@ -161,13 +162,14 @@ If we use a char array to store password, we can set it to blank once we are don
 There are two ways to check if two Strings are equal or not – using “==” operator or using _**equals**_ method. When we use “==” operator, it checks for the value of String as well as the reference but in our programming, most of the time we are checking equality of String for value only. So we should use the equals method to check if two Strings are equal or not.
 There is another function _**equalsIgnoreCase**_ that we can use to ignore case.
 
-
+    
         String s1 = "abc";
         String s2 = "abc";
         String s3= new String("abc");
         System.out.println("s1 == s2 ? "+(s1==s2)); //true
         System.out.println("s1 == s3 ? "+(s1==s3)); //false
         System.out.println("s1 equals s3 ? "+(s1.equals(s3))); //true
+
 
 ## What is String Pool?
 As the name suggests, String Pool is a pool of Strings stored in Java heap memory. We know that String is a special class in Java and we can create String object using new operator as well as providing values in double quotes.
@@ -191,66 +193,72 @@ Since String is immutable, its hashcode is cached at the time of creation and it
 # String Programming Questions
 ## What is the output of below program?
 
-package com.journaldev.strings;
+    package com.journaldev.strings;
+    
+    public class StringTest {
+    
+    	public static void main(String[] args) {
+    		String s1 = new String("pankaj");
+    		String s2 = new String("PANKAJ");
+    		System.out.println(s1 = s2);
+    	}
+    
+    }
 
-public class StringTest {
-
-	public static void main(String[] args) {
-		String s1 = new String("pankaj");
-		String s2 = new String("PANKAJ");
-		System.out.println(s1 = s2);
-	}
-
-}
 It’s a simple yet tricky program, it will print “PANKAJ” because we are assigning s2 String to s1. Don’t get confused with == comparison operator.
 
 ## What is the output of below program?
 
-package com.journaldev.strings;
+    package com.journaldev.strings;
 
-public class Test {
+    public class Test {
+    
+    	 public void foo(String s) {
+    	 System.out.println("String");
+    	 }
+    
+    	 public void foo(StringBuffer sb){
+    	 System.out.println("StringBuffer");
+    	 }
+    
+    	 public static void main(String[] args) {
+    		new Test().foo(null);
+    	}
 
-	 public void foo(String s) {
-	 System.out.println("String");
-	 }
+    } 
 
-	 public void foo(StringBuffer sb){
-	 System.out.println("StringBuffer");
-	 }
-
-	 public static void main(String[] args) {
-		new Test().foo(null);
-	}
-
-}
 The above program will not compile with error as “The method foo(String) is ambiguous for the type Test”. For complete clarification read Understanding the method X is ambiguous for the type Y error.
 
 ## What is the output of below code snippet?
 
-String s1 = new String("abc");
-String s2 = new String("abc");
-System.out.println(s1 == s2);
+    String s1 = new String("abc");
+    String s2 = new String("abc");
+    System.out.println(s1 == s2);
+
 It will print false because we are using new operator to create String, so it will be created in the heap memory and both s1, s2 will have different reference. If we create them using double quotes, then they will be part of string pool and it will print true.
 
 ## What will be output of below code snippet?
 
-String s1 = "abc";
-StringBuffer s2 = new StringBuffer(s1);
-System.out.println(s1.equals(s2));
+    String s1 = "abc";
+    StringBuffer s2 = new StringBuffer(s1);
+    System.out.println(s1.equals(s2));
+
 It will print false because s2 is not of type String. If you will look at the equals method implementation in the String class, you will find a check using instanceof operator to check if the type of passed object is String? If not, then return false.
 
 ## What will be the output of below program?
 
-String s1 = "abc";
-String s2 = new String("abc");
-s2.intern();
-System.out.println(s1 ==s2);
+    String s1 = "abc";
+    String s2 = new String("abc");
+    s2.intern();
+    System.out.println(s1 ==s2);
+
 It’s a tricky question and output will be false. We know that intern() method will return the String object reference from the string pool, but since we didn’t assigned it back to s2, there is no change in s2 and hence both s1 and s2 are having different reference. If we change the code in line 3 to s2 = s2.intern(); then output will be true.
 
 ## How many String objects got created in below code snippet?
 
-String s1 = new String("Hello");  
-String s2 = new String("Hello");
+    String s1 = new String("Hello");  
+    String s2 = new String("Hello");
+
 The answer is 3.
 First – line 1, “Hello” object in the string pool.
 Second – line 1, new String with value “Hello” in the heap memory.

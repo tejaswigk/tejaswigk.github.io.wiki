@@ -451,6 +451,110 @@ In this particular example, the argument to the persist method is not created by
 The test is completed with the `verify` directive that checks whether our database ID is indeed sent to the logger. The problematic scenario, e.g. throwing an exception, is so trivial that we don’t even need Mockito for the respective test method. JUnit has built-in support for checking the presence of an exception. You can see the implementation in the `missingInformation` test method above.
 
 # **Dynamic Responses Based on Arguments**
+For a more realistic example, where the answer of a mock depends on the argument, let’s assume that you want to test the following class:
+
+	public class MassUserRegistration {
+
+		private final EventRecorder eventRecorder;
+		private final UserRepository userRepository;
+
+		public MassUserRegistration(final EventRecorder eventRecorder,
+				final UserRepository userRepository) {
+			this.eventRecorder = eventRecorder;
+			this.userRepository = userRepository;
+		}
+
+		private void register(String firstName, String lastName) {
+			Customer newCustomer = userRepository.saveCustomer(firstName, lastName);
+
+			Event event = new Event();
+			event.setTimestamp(newCustomer.getSince());
+			event.setCustomerName(newCustomer.getFullName());
+			event.setType(Type.REGISTRATION);
+			eventRecorder.recordEvent(event);
+		}
+
+		public void massRegister(List<Customer> rawCustomerNames) {
+			for (Customer customer:rawCustomerNames) {
+				register(customer.getFirstName(),customer.getLastName());
+			}
+		}
+	}
+This is a class that takes a list of customers and saves them on the `UserRepository`. For each customer an event of type `REGISTRATION` is also emitted.
+
+We want to test the method called `massRegister`, as the `register` one is private. In theory, we could pass a list of just one customer in our unit test, but in practice, it is best to try with a big list of customers. The code here is very simple and does no error checking at all, but in a production system, there might be several consistency checks before a customer is registered. A realistic unit test would pass a huge list of customers with various problems so that all checks can be evaluated during unit testing.
+
+Let’s say we want to test using a list of 20 customers. This time the `saveRepository` method does return an argument, so in theory, we could use the `when/then` directive 20 times to instruct it exactly what output it should send.
+
+A more concise way is the following:
+
+public class MassUserRegistrationTest {
+
+		//Class to be tested
+		private MassUserRegistration massUserRegistration;
+	
+		//Dependencies (will be mocked)
+		private UserRepository userRepository;
+		private EventRecorder eventRecorder;
+	
+		//Test data
+		private List<Customer> sampleCustomers;
+	
+	
+		@Before
+		public void setup(){
+			sampleCustomers = new ArrayList<>();
+		
+			eventRecorder = mock(EventRecorder.class);
+			userRepository = mock(UserRepository.class);
+		
+			when(userRepository.saveCustomer(anyString(), 
+							anyString())).thenAnswer(new Answer<Customer>() {
+				public Customer answer(InvocationOnMock invocation) throws Throwable {
+            		String firstName = invocation.getArgument(0);
+            		String lastName = invocation.getArgument(1);
+            		Customer newCustomer = new Customer(firstName, lastName);
+            		newCustomer.setFullName(firstName+" "+lastName);
+            		newCustomer.setSince(LocalDate.now());
+					return newCustomer;
+            	}
+        	});
+		
+			massUserRegistration = new MassUserRegistration(eventRecorder,userRepository);
+		}
+	
+		@Test
+		public void registerTwentyAccounts(){
+			sampleCustomers.add(new Customer("Susan", "Ivanova"));
+			sampleCustomers.add(new Customer("Lyta", "Alexander"));
+			sampleCustomers.add(new Customer("Vir", "Cotto"));
+			sampleCustomers.add(new Customer("Stephen", "Frankling"));
+			//[...20 customers redacted for brevity...]
+		
+			massUserRegistration.massRegister(sampleCustomers);
+		
+			ArgumentCaptor<Event> myCaptor = ArgumentCaptor.forClass(Event.class);
+			verify(eventRecorder, times(sampleCustomers.size())).recordEvent(myCaptor.capture());
+		
+			List<Event> eventsThatWereSent = myCaptor.getAllValues();
+			assertEquals(sampleCustomers.size(),eventsThatWereSent.size());
+			for(int i=0;i< eventsThatWereSent.size();i++){
+				Event event= eventsThatWereSent.get(i);
+				assertNotNull(event.getTimestamp());
+				assertEquals(Event.Type.REGISTRATION, event.getType());
+				assertEquals(sampleCustomers.get(i).getFirstName()
+				+" "
+				+sampleCustomers.get(i).getLastName(),event.getCustomerName());
+			}
+		
+		}
+	}
+As before, we override the `saveCustomer` method in our `UserRepository` class by implementing our custom `Answer`. We fetch the two arguments using the `anyString` matchers, create a Customer instance on the fly and fill the required information.
+
+Now, regardless of the size of our testing data, the `UserRepository` mock will always return the correct response to the class under test.
+
+Notice that the unit test is written in such a way that the size of the input data is actually irrelevant. We can expand the test data from 20 customers to 100 customers, to 1000 customers, and the mocking and verification code will remain unchanged. This would not be the case if we had manually stubbed a different response for each specific customer.
+
 
 
 Reference: https://semaphoreci.com/community/tutorials/stubbing-and-mocking-with-mockito-2-and-junit

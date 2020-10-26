@@ -147,11 +147,11 @@ Here is the respective unit test:
 	}
 First, we create a sample customer. We use the real class as this is very simple and fast, a POJO actually, so no need to mock it.
 
-Then, we mock the Entity Manager. This happens with the mock() static call. Using an annotation would also work.
+Then, we mock the Entity Manager. This happens with the `mock()` static call. Using an annotation would also work.
 
-The most important line of the whole test is the next one. This defines what will happen when somebody calls the find() method of the entityManager. We set it up so that our sample customer is returned, i.e. if 1 is passed as a database ID.
+The most important line of the whole test is the next one. This defines what will happen when somebody calls the `find()` method of the entityManager. We set it up so that our sample customer is returned, i.e. if 1 is passed as a database ID.
 
-Finally, we create our class under test CustomerReader and pass it our own mocked Entity Manager as a dependency. For this particular example, we have added a new setter method to follow setter injection, but this would work with constructor injection as well.
+Finally, we create our class under test `CustomerReader` and pass it our own mocked Entity Manager as a dependency. For this particular example, we have added a new setter method to follow setter injection, but this would work with [constructor injection](https://spring.io/blog/2007/07/11/setter-injection-versus-constructor-injection-and-the-use-of-required/) as well.
 
 From that point on, our class under test does not really know that the Entity Manager is fake. It will just call its method and get the sample Customer unaware that Mockito is behind everything.
 
@@ -162,7 +162,7 @@ Using simple stubbing directives when(something).thenReturn(somethingElse) will 
 
 If you have multiple test methods, it makes sense to move the mock creation process to a single place and only differentiate its behavior for each individual test.
 
-You might have already noticed that our CustomerReader class is not correct, as it does not handle the null case, i.e. the given database ID does not exist as an object in the DB. While we could copy-paste the existing unit test, it is best if we organize the code with a common test method.
+You might have already noticed that our `CustomerReader` class is not correct, as it does not handle the null case, i.e. the given database ID does not exist as an object in the DB. While we could copy-paste the existing unit test, it is best if we organize the code with a common test method.
 
 	public class CustomerReaderTest {
 
@@ -201,13 +201,13 @@ You might have already noticed that our CustomerReader class is not correct, as 
 			assertEquals("",fullName);
 		}	
 	}
-Here, we have extracted the common code of creating our test class and its mocked dependencies into the setup method. The Before annotation will make this initialization code run for each test method.
+Here, we have extracted the common code of creating our test class and its mocked dependencies into the `setup` method. The [Before annotation ](http://junit.sourceforge.net/javadoc/org/junit/Before.html) will make this initialization code run for each test method.
 
-The only thing that differs between each test method is the when directive. In the second case, we make the fake database return null to emulate a customer that does not exist in the Database.
+The only thing that differs between each test method is the `when` directive. In the second case, we make the fake database return null to emulate a customer that does not exist in the Database.
 
 In true [TDD](https://en.wikipedia.org/wiki/Test-driven_development), fashion we have created the unit tests before the actual implementation. If you run our unit test, the second test method will fail.
 
-As an exercise, feel free to correct the CustomerReader implementation and also add extra unit tests when the first and/or last name are null themselves.
+As an exercise, feel free to correct the `CustomerReader` implementation and also add extra unit tests when the first and/or last name are null themselves.
 
 As you are adding more tests, it will be obvious that not having to deal with a real database allows you to iterate faster on each subsequent implementation feature.
 
@@ -234,13 +234,13 @@ Let’s see a case where a mock is needed instead of a stub, assuming that we wa
 	}
 This class has two external dependencies, and we use constructor injection this time around. It checks for late invoices of customers and sends them an email if an invoice is late.
 
-In a real system, the InvoiceStorage class is actually a web service that connects with an external legacy CRM system which is slow. A unit test could never make use of such a web service.
+In a real system, the `InvoiceStorage` class is actually a web service that connects with an external legacy CRM system which is slow. A unit test could never make use of such a web service.
 
-The EmailSender class is also an external system from a third-party mass email provider. So, we will mock it as well.
+The `EmailSender` class is also an external system from a third-party mass email provider. So, we will mock it as well.
 
-However, as soon as you try to write a unit test for this class, you will notice that nothing can really be asserted. The method that we want to test – notifyIfLate – is a void method that cannot return anything. So how do we test it?
+However, as soon as you try to write a unit test for this class, you will notice that nothing can really be asserted. The method that we want to test – `notifyIfLate` – is a void method that cannot return anything. So how do we test it?
 
-In this case, we need to focus on the side effects of the code. The side effect here is sending an email. This email is sent only if an outstanding invoice is present. Mockito provides the verify family of directives for testing side-effects. Here is the whole unit test:
+In this case, we need to focus on the side effects of the code. The side effect here is sending an email. This email is sent only if an outstanding invoice is present. Mockito provides the `verify` family of directives for testing side-effects. Here is the whole unit test:
 
 	public class LateInvoiceNotifierTest {
 
@@ -286,9 +286,9 @@ In this case, we need to focus on the side effects of the code. The side effect 
 		}
 	
 	}  
-As before, we stub the InvoiceStorage class using the when/then syntax. For the first test, we assume the customer has an outstanding invoice. For the second test, no late invoice is present.
+As before, we stub the `InvoiceStorage` class using the `when/then` syntax. For the first test, we assume the customer has an outstanding invoice. For the second test, no late invoice is present.
 
-Both tests do not contain the normal JUnit assert statements. Instead, we use the verify directive which examines the mocks after each run and passes the test if a method was called with the specified argument. For the second test, we want to make sure that the email method is NOT called. Therefore, we also add the times argument to restrict the number of times this method was (not) called. If times is omitted it is assumed to be 1, which is what we do in the first test.
+Both tests do not contain the normal JUnit assert statements. Instead, we use the `verify` directive which examines the mocks after each run and passes the test if a method was called with the specified argument. For the second test, we want to make sure that the email method is NOT called. Therefore, we also add the `times` argument to restrict the number of `times` this method was (not) called. If times is omitted it is assumed to be 1, which is what we do in the first test.
 
 Notice that mocks can still be stubbed if needed. You can think of mocks as a superset of stubs and this is why Mockito calls both of them “mocks”.
 
@@ -312,7 +312,7 @@ Here is the source code of the Event that the metrics solution supports:
 	}
 The `LateInvoiceNotifier` class is then augmented with an EventRecorder dependency, and you want to write a unit tests that verify that the event recorded:
 
-* is of type REMINDER_SENT,
+* is of type `REMINDER_SENT`,
 * has the correct customer name, and
 * contains a timestamp.
 Mockito supports the examination of method arguments via the ArgumentCaptor construct. Here is the source code of the unit test:
@@ -363,11 +363,11 @@ Mockito supports the examination of method arguments via the ArgumentCaptor cons
 		
 		}
 	}
-The unit test here examines two related actions. First of all, it verifies that the email was indeed sent as in the previous section. For the event, we could also use a second verify directive to check it as well, but instead, we use an ArgumentCaptor to examine the event in more detail. First, we construct an ArgumentCaptor and define it as a holder for an Event class. Then, in the verify directive we use our captor by calling its capture() method.
+The unit test here examines two related actions. First of all, it verifies that the email was indeed sent as in the previous section. For the event, we could also use a second `verify` directive to check it as well, but instead, we use an `ArgumentCaptor` to examine the event in more detail. First, we construct an `ArgumentCaptor` and define it as a holder for an `Event` class. Then, in the verify directive we use our captor by calling its `capture()` method.
 
-At this point, when the unit test is complete, the captor contains the exact argument that was sent to the mocked EventRecorder class when the notifyIfLate method was called.
+At this point, when the unit test is complete, the captor contains the exact argument that was sent to the mocked `EventRecorder` class when the `notifyIfLate` method was called.
 
-We can extract the actual argument instance by calling the getValue() method of the captor. The result is a normal Java object that can be used for further assertions using the usual JUnit statements. In the example above, we check the event type, the fact that the full name is formed correctly, and whether there is a timestamp.
+We can extract the actual argument instance by calling the `getValue()` method of the captor. The result is a normal Java object that can be used for further assertions using the usual JUnit statements. In the example above, we check the event type, the fact that the full name is formed correctly, and whether there is a timestamp.
 
 Note that the argument can be any complex Java object. In our example, it is a class with scalar values, but you could have nested classes or a whole data structure/list. Mockito could capture it without any problem, and you could run any number of assert statements in the final result, or any fields of the argument class.
 

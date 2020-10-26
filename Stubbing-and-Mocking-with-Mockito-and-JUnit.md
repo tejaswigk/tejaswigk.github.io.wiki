@@ -292,5 +292,85 @@ Both tests do not contain the normal JUnit assert statements. Instead, we use th
 
 Notice that mocks can still be stubbed if needed. You can think of mocks as a superset of stubs and this is why Mockito calls both of them “mocks”.
 
+# **Verifying Arguments with Argument Captors**
+The previous example was relatively simple, we just verified whether a single method was called or not. Sometimes we need more detail, and instead of looking only at the method call itself, we are also interested in the arguments.
+
+As an example, let’s assume that the analytics department wants more extensive metrics and asked you to implement an extra mechanism, where several important events for a customer are recorded and later analyzed.
+
+Here is the source code of the Event that the metrics solution supports:
+
+	public class Event {
+
+		public enum Type  {REMINDER_SENT, REGISTRATION, INVOICE_ISSUED,PAYMENT, SETTLEMENT};
+	
+		private Type type;
+		private String customerName;
+		private LocalDate timestamp;
+	
+		//..getters and setters redacted for brevity...
+	
+	}
+The `LateInvoiceNotifier` class is then augmented with an EventRecorder dependency, and you want to write a unit tests that verify that the event recorded:
+
+* is of type REMINDER_SENT,
+* has the correct customer name, and
+* contains a timestamp.
+Mockito supports the examination of method arguments via the ArgumentCaptor construct. Here is the source code of the unit test:
+
+	public class LateInvoiceNotifierTest {
+
+		//Class to be tested
+		private LateInvoiceNotifier lateInvoiceNotifier;
+	
+		//Dependencies (will be mocked)
+		private EmailSender emailSender;
+		private InvoiceStorage invoiceStorage;
+		private EventRecorder eventRecorder;
+	
+		//Test data
+		private Customer sampleCustomer;
+	
+	
+		@Before
+		public void setup(){
+			invoiceStorage = mock(InvoiceStorage.class);
+			emailSender = mock(EmailSender.class);
+		
+			eventRecorder = mock(EventRecorder.class);
+		
+			lateInvoiceNotifier = new LateInvoiceNotifier(emailSender,invoiceStorage,eventRecorder);
+		
+			sampleCustomer = new Customer();
+			sampleCustomer.setFirstName("Susan");
+			sampleCustomer.setLastName("Ivanova");
+		}
+	
+		@Test
+		public void lateInvoiceEvent(){
+			when(invoiceStorage.hasOutstandingInvoice(sampleCustomer)).thenReturn(true);
+		
+			lateInvoiceNotifier.notifyIfLate(sampleCustomer);
+		
+			verify(emailSender).sendEmail(sampleCustomer);
+		
+			ArgumentCaptor<Event> myCaptor = ArgumentCaptor.forClass(Event.class);
+			verify(eventRecorder).recordEvent(myCaptor.capture());
+		
+			Event eventThatWasSent = myCaptor.getValue();
+			assertNotNull(eventThatWasSent.getTimestamp());
+			assertEquals(Event.Type.REMINDER_SENT, eventThatWasSent.getType());
+			assertEquals("Susan Ivanova",eventThatWasSent.getCustomerName());
+		
+		}
+	}
+The unit test here examines two related actions. First of all, it verifies that the email was indeed sent as in the previous section. For the event, we could also use a second verify directive to check it as well, but instead, we use an ArgumentCaptor to examine the event in more detail. First, we construct an ArgumentCaptor and define it as a holder for an Event class. Then, in the verify directive we use our captor by calling its capture() method.
+
+At this point, when the unit test is complete, the captor contains the exact argument that was sent to the mocked EventRecorder class when the notifyIfLate method was called.
+
+We can extract the actual argument instance by calling the getValue() method of the captor. The result is a normal Java object that can be used for further assertions using the usual JUnit statements. In the example above, we check the event type, the fact that the full name is formed correctly, and whether there is a timestamp.
+
+Note that the argument can be any complex Java object. In our example, it is a class with scalar values, but you could have nested classes or a whole data structure/list. Mockito could capture it without any problem, and you could run any number of assert statements in the final result, or any fields of the argument class.
+
+# **Forming Dynamic Responses for Mocks**
 
 Reference: https://semaphoreci.com/community/tutorials/stubbing-and-mocking-with-mockito-2-and-junit

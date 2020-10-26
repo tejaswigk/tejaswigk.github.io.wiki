@@ -157,7 +157,140 @@ From that point on, our class under test does not really know that the Entity Ma
 
 This test satisfies all requirements outlined in the previous section. It has no external dependencies, it only needs the Java source code, it is very fast and it is completely deterministic. We did not need a database at all.
 
+# **The When-Then Mantra**
+Using simple stubbing directives when(something).thenReturn(somethingElse) will get you a long way in your unit tests. Depending on your application, this might be the only Mockito feature you will ever need.
 
+If you have multiple test methods, it makes sense to move the mock creation process to a single place and only differentiate its behavior for each individual test.
+
+You might have already noticed that our CustomerReader class is not correct, as it does not handle the null case, i.e. the given database ID does not exist as an object in the DB. While we could copy-paste the existing unit test, it is best if we organize the code with a common test method.
+
+	public class CustomerReaderTest {
+
+		//Class to be tested
+		private CustomerReader customerReader;
+	
+		//Dependencies
+		private EntityManager entityManager;
+	
+	
+		@Before
+		public void setup(){
+			customerReader = new CustomerReader();
+		
+			entityManager = mock(EntityManager.class);
+			customerReader.setEntityManager(entityManager);
+		}
+	
+		@Test
+		public void happyPathScenario(){
+			Customer sampleCustomer = new Customer();
+			sampleCustomer.setFirstName("Susan");
+			sampleCustomer.setLastName("Ivanova");
+		
+			when(entityManager.find(Customer.class,1L)).thenReturn(sampleCustomer);
+		
+			String fullName = customerReader.findFullName(1L);
+			assertEquals("Susan Ivanova",fullName);
+		}
+	
+		@Test
+		public void customerNotPresentInDb(){
+			when(entityManager.find(Customer.class,1L)).thenReturn(null);
+		
+			String fullName = customerReader.findFullName(1L);
+			assertEquals("",fullName);
+		}	
+	}
+Here, we have extracted the common code of creating our test class and its mocked dependencies into the setup method. The Before annotation will make this initialization code run for each test method.
+
+The only thing that differs between each test method is the when directive. In the second case, we make the fake database return null to emulate a customer that does not exist in the Database.
+
+In true [TDD](https://en.wikipedia.org/wiki/Test-driven_development), fashion we have created the unit tests before the actual implementation. If you run our unit test, the second test method will fail.
+
+As an exercise, feel free to correct the CustomerReader implementation and also add extra unit tests when the first and/or last name are null themselves.
+
+As you are adding more tests, it will be obvious that not having to deal with a real database allows you to iterate faster on each subsequent implementation feature.
+
+
+# **Basic Mocking with Mockito**
+Let’s see a case where a mock is needed instead of a stub, assuming that we want to test the following class in the same application:
+
+	public class LateInvoiceNotifier {
+
+		private final EmailSender emailSender;
+		private final InvoiceStorage invoiceStorage;
+	
+		public LateInvoiceNotifier(final EmailSender emailSender, final InvoiceStorage invoiceStorage){
+			this.emailSender = emailSender;
+			this.invoiceStorage = invoiceStorage;
+		}
+	
+		public void notifyIfLate(Customer customer)
+		{
+			if(invoiceStorage.hasOutstandingInvoice(customer)){
+				emailSender.sendEmail(customer);
+			}
+		}
+	}
+This class has two external dependencies, and we use constructor injection this time around. It checks for late invoices of customers and sends them an email if an invoice is late.
+
+In a real system, the InvoiceStorage class is actually a web service that connects with an external legacy CRM system which is slow. A unit test could never make use of such a web service.
+
+The EmailSender class is also an external system from a third-party mass email provider. So, we will mock it as well.
+
+However, as soon as you try to write a unit test for this class, you will notice that nothing can really be asserted. The method that we want to test – notifyIfLate – is a void method that cannot return anything. So how do we test it?
+
+In this case, we need to focus on the side effects of the code. The side effect here is sending an email. This email is sent only if an outstanding invoice is present. Mockito provides the verify family of directives for testing side-effects. Here is the whole unit test:
+
+	public class LateInvoiceNotifierTest {
+
+		//Class to be tested
+		private LateInvoiceNotifier lateInvoiceNotifier;
+	
+		//Dependencies (will be mocked)
+		private EmailSender emailSender;
+		private InvoiceStorage invoiceStorage;
+	
+		//Test data
+		private Customer sampleCustomer;
+	
+	
+		@Before
+		public void setup(){
+			invoiceStorage = mock(InvoiceStorage.class);
+			emailSender = mock(EmailSender.class);
+		
+			lateInvoiceNotifier = new LateInvoiceNotifier(emailSender,invoiceStorage);
+		
+			sampleCustomer = new Customer();
+			sampleCustomer.setFirstName("Susan");
+			sampleCustomer.setLastName("Ivanova");
+		}
+	
+		@Test
+		public void lateInvoice(){
+			when(invoiceStorage.hasOutstandingInvoice(sampleCustomer)).thenReturn(true);
+		
+			lateInvoiceNotifier.notifyIfLate(sampleCustomer);
+		
+			verify(emailSender).sendEmail(sampleCustomer);
+		}
+	
+		@Test
+		public void noLateInvoicePresent(){
+			when(invoiceStorage.hasOutstandingInvoice(sampleCustomer)).thenReturn(false);
+		
+			lateInvoiceNotifier.notifyIfLate(sampleCustomer);
+		
+			verify(emailSender, times(0)).sendEmail(sampleCustomer);
+		}
+	
+	}  
+As before, we stub the InvoiceStorage class using the when/then syntax. For the first test, we assume the customer has an outstanding invoice. For the second test, no late invoice is present.
+
+Both tests do not contain the normal JUnit assert statements. Instead, we use the verify directive which examines the mocks after each run and passes the test if a method was called with the specified argument. For the second test, we want to make sure that the email method is NOT called. Therefore, we also add the times argument to restrict the number of times this method was (not) called. If times is omitted it is assumed to be 1, which is what we do in the first test.
+
+Notice that mocks can still be stubbed if needed. You can think of mocks as a superset of stubs and this is why Mockito calls both of them “mocks”.
 
 
 Reference: https://semaphoreci.com/community/tutorials/stubbing-and-mocking-with-mockito-2-and-junit

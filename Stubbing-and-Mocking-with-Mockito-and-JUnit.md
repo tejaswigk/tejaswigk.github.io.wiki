@@ -372,5 +372,85 @@ We can extract the actual argument instance by calling the `getValue()` method o
 Note that the argument can be any complex Java object. In our example, it is a class with scalar values, but you could have nested classes or a whole data structure/list. Mockito could capture it without any problem, and you could run any number of assert statements in the final result, or any fields of the argument class.
 
 # **Forming Dynamic Responses for Mocks**
+As a final example of the power of Mockito we will see how you can create custom responses from mocks that depend on the arguments of the call. This is an advanced technique that will be needed only for some very specific corner cases in your unit tests. If you have a choice, it is best to return predefined results in your mocks/stubs so that the test is more readable. Use dynamic responses only as a last resort in your unit tests.
+
+Dynamic Manipulation of Arguments
+Let’s see an example where we just want to modify the argument itself. Let’s assume that you want to test the following class:
+
+	public class CustomerDao {
+
+		@PersistenceContext
+		private EntityManager entityManager;
+
+		private Logger logger;
+
+		public void saveCustomer(String firstName, String lastName) {
+			if(firstName == null || lastName==null)
+			{
+				logger.error("Missing customer information");
+				throw new IllegalArgumentException();
+			}
+			Customer customer = new Customer(firstName,lastName);
+			entityManager.persist(customer);
+			entityManager.flush();
+			logger.info("Saved customer with id {}", customer.getId());
+		}
+
+	}
+You should instantly see why writing a unit test for this class is a bit tricky. Even though the DAO logic itself is very basic, the big problem is the fact that once the customer is saved using the `persist` method, its database ID is sent to the logger. For this contrived example, the code will work just fine in the real system, as the database will indeed assign an ID to the object as soon as it is saved.
+
+But how can we replicate this processing in our unit test? The `persist` method does not return an argument so we cannot mock it with the usual `when/then` directives. However, even for this corner case, Mockito still has a solution:
+
+	public class CustomerDaoTest {
+
+		// Class to be tested
+		private CustomerDao customerDao;
+
+		// Dependencies (will be mocked)
+		private EntityManager entityManager;
+		private Logger logger;
+
+		@Before
+		public void setup() {
+			customerDao = new CustomerDao();
+
+			entityManager = mock(EntityManager.class);
+			customerDao.setEntityManager(entityManager);
+
+			logger = mock(Logger.class);
+			customerDao.setLogger(logger);
+		}
+
+		@Test
+		public void happyPath() {
+			doAnswer(new Answer<Void>() {
+				public Void answer(InvocationOnMock invocation) {
+					Customer customer = invocation.getArgument(0);
+					customer.setId(123L);
+					return null;
+				}
+			}).when(entityManager).persist(any(Customer.class));
+
+			customerDao.saveCustomer("Suzan", "Ivanova");
+
+			verify(logger).info("Saved customer with id {}", 123L);
+		}
+
+		@Test(expected = IllegalArgumentException.class)
+		public void missingInformation() {
+			customerDao.saveCustomer("Suzan", null);
+		}
+
+	}
+This unit test is based on the `doAnswer/when` directives. Mockito allows us to override the answer to any method by implementing the [Answer](https://static.javadoc.io/org.mockito/mockito-core/2.7.9/org/mockito/stubbing/Answer.html) interface. This interface has a single method that gives us access to the arguments passed by our unit test.
+
+In this particular case, we know that the argument is a customer. We fetch the customer and set its database ID to 123L, or any other value you like. We also instruct Mockito to bind this answer to `any` argument of type customer. The `any` keyword is part of the huge list of [matches](https://static.javadoc.io/org.mockito/mockito-core/2.7.17/org/mockito/Matchers.html) offered in Mockito. You can think of them as wildcards. Normally, you do not need to use them, because in your unit tests you should know all the arguments beforehand.
+
+In this particular example, the argument to the persist method is not created by us, but by the class under test, so we cannot create an instance as test data that will match it. However, with Mockito `doAnswer` directive we don’t need to know anything beforehand, as we modify the argument during runtime.
+
+The test is completed with the `verify` directive that checks whether our database ID is indeed sent to the logger. The problematic scenario, e.g. throwing an exception, is so trivial that we don’t even need Mockito for the respective test method. JUnit has built-in support for checking the presence of an exception. You can see the implementation in the `missingInformation` test method above.
+
+# **Dynamic Responses Based on Arguments**
+
 
 Reference: https://semaphoreci.com/community/tutorials/stubbing-and-mocking-with-mockito-2-and-junit
